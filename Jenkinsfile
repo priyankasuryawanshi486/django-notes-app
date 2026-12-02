@@ -1,28 +1,44 @@
-@Library('Shared')_
+@Library('shared') _ 
+
 pipeline{
-    agent { label 'dev-server'}
-    
+    agent{
+        label 'client'
+    }
     stages{
-        stage("Code clone"){
+        stage('hello devops'){
             steps{
-                sh "whoami"
-            clone("https://github.com/LondheShubham153/django-notes-app.git","main")
+                script{
+                    hello()
+                }
             }
         }
-        stage("Code Build"){
+        stage('clone the code'){
             steps{
-            dockerbuild("notes-app","latest")
+                echo 'code is cloning'
+                
+                git url: 'https://github.com/priyankasuryawanshi486/django-notes-app.git', branch: 'main'
+                echo 'code sucesfully cloned'
             }
         }
-        stage("Push to DockerHub"){
+        stage('build'){
             steps{
-                dockerpush("dockerHubCreds","notes-app","latest")
+                echo 'the code is building'
+                sh 'docker build -t notes-app:latest .'
+            }
+            
+        }
+        stage('test'){
+            steps{
+                echo 'this is testing code'
             }
         }
-        stage("Deploy"){
+        stage('deploy'){
             steps{
-                deploy()
+                echo 'this is deploying the code'
+                sh 'docker compose down || true'
+                sh 'docker compose up -d'
             }
+            
         }
         
     }
